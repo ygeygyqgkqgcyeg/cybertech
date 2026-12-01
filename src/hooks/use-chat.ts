@@ -1,6 +1,7 @@
 import { useAuth } from '@clerk/expo';
 import { useCallback, useRef, useState } from 'react';
 
+import { postToApi } from '@/api/post';
 import { Message } from '@/components/chat/types';
 
 export type ChatResult = { summary: string; nextStep: string };
@@ -24,14 +25,10 @@ export function useChat(onFinished: (result: ChatResult) => void) {
       setTyping(true);
       setFailed(false);
       try {
-        const token = await getToken();
-        const res = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ messages: history.map(({ role, text }) => ({ role, text })) }),
+        const data = await postToApi('/api/chat', await getToken(), {
+          messages: history.map(({ role, text }) => ({ role, text })),
         });
-        if (!res.ok) throw new Error('request failed');
-        const data = await res.json();
+        if (typeof data?.reply !== 'string') throw new Error('unexpected reply');
         const id = `a${++count.current}`;
         setMessages((prev) => [...prev, { id, role: 'assistant', text: data.reply }]);
         if (data.result) onFinished(data.result);

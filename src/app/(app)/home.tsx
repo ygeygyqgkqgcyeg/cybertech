@@ -5,6 +5,7 @@ import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { useClerkAction } from '@/hooks/use-clerk-action';
 import { colors, fontSizes, motion, radius, spacing, touchTarget } from '@/theme';
 
 // Each block fades in a little after the one before it.
@@ -16,6 +17,7 @@ function enter(index: number) {
 
 export default function HomeScreen() {
   const { signOut } = useAuth();
+  const { busy, error, run } = useClerkAction();
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -46,10 +48,13 @@ export default function HomeScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Sign out"
-            onPress={() => signOut()}
+            accessibilityState={{ disabled: busy, busy }}
+            disabled={busy}
+            onPress={() => run(() => signOut())}
             style={styles.link}>
-            <Text style={styles.linkText}>Sign out</Text>
+            <Text style={styles.linkText}>{busy ? 'Signing out…' : 'Sign out'}</Text>
           </Pressable>
+          {error ? <Text style={styles.cardText}>{error}</Text> : null}
         </Animated.View>
       </View>
     </SafeAreaView>

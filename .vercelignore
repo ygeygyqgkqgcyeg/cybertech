@@ -1,0 +1,11 @@
+# What `vercel deploy` must not upload. Secrets are set in Vercel, never uploaded as files.
+.env
+.env.*
+node_modules
+dist
+.expo
+.claude
+.vscode
+android
+ios
+prompts

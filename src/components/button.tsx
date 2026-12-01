@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors, fontSizes, radius, spacing, touchTarget } from '@/theme';
 
@@ -6,18 +6,25 @@ type Props = {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  loading?: boolean;
 };
 
-export function Button({ label, onPress, disabled }: Props) {
+export function Button({ label, onPress, disabled, loading }: Props) {
+  const inactive = disabled || loading;
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
+      accessibilityState={{ disabled: inactive, busy: loading }}
+      disabled={inactive}
       onPress={onPress}
-      style={[styles.button, disabled && styles.disabled]}>
-      <Text style={styles.label}>{label}</Text>
+      style={[styles.button, inactive && styles.disabled]}>
+      {loading ? (
+        <ActivityIndicator color={colors.background} />
+      ) : (
+        <Text style={styles.label}>{label}</Text>
+      )}
     </Pressable>
   );
 }
